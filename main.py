@@ -1,6 +1,8 @@
 
 # Import Pandas to work with our SMS dataset and perform data analysis.
 import pandas as pd
+import matplotlib.pyplot as plt
+
 
 
 # Load the SMS Spam Collection dataset from the dataset folder.
@@ -90,3 +92,42 @@ print(dataset.groupby('label')["message_length"].mean())
 
 # Count the total number of ham and spam messages in the dataset.
 print(dataset["label"].value_counts())
+print("Matplotlib imported successfully!")
+
+message_counts = dataset['label'].value_counts()
+print(message_counts)
+
+# This is for Graph visualization like in X and Y plane 
+
+# bars = plt.bar(message_counts.index, message_counts.values, color=['blue', 'red'])
+# plt.bar_label(bars)
+# plt.title('Spam vs Ham Messages')
+# plt.xlabel('Message Type')
+# plt.ylabel("Number of Messages")
+
+# this one is also graph but it it histogram graph representation code.
+plt.grid(axis='y', linestyle='--',  alpha=0.7)
+# plt.hist(dataset['message_length'], bins=30)
+# plt.title("Distribution of SMS Messages length")
+# plt.xlabel('Message length (Characters)')
+# plt.ylabel('Number of Messages')
+
+
+ham_messages = dataset[dataset['label'] == 'ham']
+spam_messages = dataset[dataset['label'] == 'spam']
+
+print(ham_messages.head())
+print(spam_messages.head())
+
+
+plt.hist(ham_messages['message_length'], bins=10, alpha=0.5,  label="Ham"),
+
+plt.hist(spam_messages['message_length'], bins=10, alpha=0.5, label='Spam')
+
+plt.title("Ham vs Spam Message length Distribution")
+plt.xlabel('Message length (Characters)')
+plt.ylabel('Number of Messages')
+
+plt.legend()
+plt.tight_layout()
+plt.show()
