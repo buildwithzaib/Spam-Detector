@@ -1,133 +1,279 @@
 
-# Import Pandas to work with our SMS dataset and perform data analysis.
+# ============================================================
+# 1. IMPORT LIBRARIES
+# ============================================================
+
+# Import Pandas to load and analyze the SMS dataset.
 import pandas as pd
+
+# Import Matplotlib to create graphs and visualizations.
 import matplotlib.pyplot as plt
 
+# Import CountVectorizer to convert text into numerical features.
+from sklearn.feature_extraction.text import CountVectorizer
+
+# Import string to access punctuation characters.
+import string
 
 
-# Load the SMS Spam Collection dataset from the dataset folder.
+# ============================================================
+# 2. LOAD THE DATASET
+# ============================================================
+
+# Load the SMS Spam Collection dataset.
 dataset = pd.read_csv(
     'dataset/SMSSpamCollection',
-    sep='\t',                 # Each record contains two values separated by a tab.
-    header=None,              # The original dataset does not have column names.
-    names=['label', 'message']  # Assign meaningful names to both columns.
+    sep='\t',                  # Separate columns using a tab.
+    header=None,               # The original dataset has no column headers.
+    names=['label', 'message'] # Assign names to the two columns.
 )
 
 
-# Display the first five messages to get a quick look at our dataset.
+# ============================================================
+# 3. BASIC DATASET EXPLORATION
+# ============================================================
+
+# Display the first five records.
 print(dataset.head())
 
-
-# Check how many SMS messages are available in the dataset.
+# Display the total number of SMS messages.
 print("Total records:", len(dataset))
 
-
-# Count how many messages are spam and how many are legitimate (ham).
+# Count the number of ham and spam messages.
 print(dataset['label'].value_counts())
 
-
-# Display information about the dataset, including columns, data types, and missing values.
+# Display dataset information, including columns and data types.
 dataset.info()
 
-
-# Check whether any values are missing from the dataset.
+# Check for missing values in each column.
 print(dataset.isnull().sum())
 
+# Display the first SMS message.
+print("First Message:", dataset['message'][0])
 
-# Display the first SMS message from the dataset.
-print(dataset["message"][0])
-
-
-# Check the label of the first SMS (ham or spam).
+# Display the label of the first SMS.
 print("Message Label:", dataset['label'][0])
 
+# Display the label and message columns.
+print(dataset[['label', 'message']].head())
 
-# Display the label and message columns for the first five records.
-print(dataset[["label", "message"]].head())
-
-
-# Display five randomly selected messages from the dataset.
+# Display five randomly selected messages.
 print(dataset.sample(5))
 
 
-# Filter the dataset and display the first five spam messages.
-print(dataset[dataset['label'] == 'spam'].head())
+# ============================================================
+# 4. MESSAGE LENGTH ANALYSIS
+# ============================================================
 
-
-# Filter the dataset and display the first five legitimate (ham) messages.
-print(dataset[dataset['label'] == 'ham'].head())
-
-
-# Create a sample message to understand how Python calculates text length.
-message = 'Hello'
-
-# Count and display the total number of characters in the sample message.
-print('Message Length:', len(message))
-
-
-# Calculate and display the character count of the first SMS in our dataset.
-print("First SMS Length:", len(dataset['message'][0]))
-
-
-# Create a new column that stores the character length of every SMS message.
+# Create a new column containing the character length of every SMS.
 dataset['message_length'] = dataset['message'].apply(len)
 
+# Display the label and message length of the first five records.
+print(dataset[['label', 'message_length']].head())
 
-# Display the label and calculated message length for the first five records.
-print(dataset[["label", "message_length"]].head())
+# Calculate the average length of all SMS messages.
+print("Average Message Length:", dataset['message_length'].mean())
 
+# Group messages by their labels and calculate their average lengths.
+print(dataset.groupby('label')['message_length'].mean())
 
-# Create a sample list of numbers to understand how average calculation works.
-numbers = [10, 20, 30, 40, 50]
-
-
-# Calculate and display the average length of all SMS messages.
-print("Average Message length:", dataset['message_length'].mean())
-
-
-# Group messages by their labels and calculate the average length for each group.
-# This helps us compare the average length of ham and spam messages.
-print(dataset.groupby('label')["message_length"].mean())
+# Count the total number of ham and spam messages.
+print(dataset['label'].value_counts())
 
 
-# Count the total number of ham and spam messages in the dataset.
-print(dataset["label"].value_counts())
-print("Matplotlib imported successfully!")
+# ============================================================
+# 5. FILTER HAM AND SPAM MESSAGES
+# ============================================================
 
-message_counts = dataset['label'].value_counts()
-print(message_counts)
-
-# This is for Graph visualization like in X and Y plane 
-
-# bars = plt.bar(message_counts.index, message_counts.values, color=['blue', 'red'])
-# plt.bar_label(bars)
-# plt.title('Spam vs Ham Messages')
-# plt.xlabel('Message Type')
-# plt.ylabel("Number of Messages")
-
-# this one is also graph but it it histogram graph representation code.
-plt.grid(axis='y', linestyle='--',  alpha=0.7)
-# plt.hist(dataset['message_length'], bins=30)
-# plt.title("Distribution of SMS Messages length")
-# plt.xlabel('Message length (Characters)')
-# plt.ylabel('Number of Messages')
-
-
-ham_messages = dataset[dataset['label'] == 'ham']
+# Filter the dataset to get only spam messages.
 spam_messages = dataset[dataset['label'] == 'spam']
 
-print(ham_messages.head())
+# Filter the dataset to get only legitimate (ham) messages.
+ham_messages = dataset[dataset['label'] == 'ham']
+
+# Display the first five spam messages.
 print(spam_messages.head())
 
+# Display the first five ham messages.
+print(ham_messages.head())
 
-plt.hist(ham_messages['message_length'], bins=10, alpha=0.5,  label="Ham"),
 
-plt.hist(spam_messages['message_length'], bins=10, alpha=0.5, label='Spam')
+# ============================================================
+# 6. DATA VISUALIZATION
+# ============================================================
 
-plt.title("Ham vs Spam Message length Distribution")
-plt.xlabel('Message length (Characters)')
+# Count the number of messages in each category.
+message_counts = dataset['label'].value_counts()
+
+# Display the message counts.
+print(message_counts)
+
+# Create a bar chart to compare ham and spam messages.
+plt.figure()
+
+bars = plt.bar(
+    message_counts.index,
+    message_counts.values,
+    color=['blue', 'red']
+)
+
+# Display the exact number above each bar.
+plt.bar_label(bars)
+
+# Add a title and labels to the bar chart.
+plt.title('Spam vs Ham Messages')
+plt.xlabel('Message Type')
 plt.ylabel('Number of Messages')
 
+# Add horizontal grid lines.
+plt.grid(axis='y', linestyle='--', alpha=0.7)
+
+
+# Create a histogram showing the distribution of all SMS lengths.
+plt.figure()
+
+plt.hist(dataset['message_length'], bins=30)
+
+# Add a title and axis labels.
+plt.title("Distribution of SMS Message Length")
+plt.xlabel('Message Length (Characters)')
+plt.ylabel('Number of Messages')
+
+
+# Create a histogram to compare ham and spam message lengths.
+plt.figure()
+
+# Display the distribution of ham message lengths.
+plt.hist(
+    ham_messages['message_length'],
+    bins=10,
+    alpha=0.5,
+    label='Ham'
+)
+
+# Display the distribution of spam message lengths.
+plt.hist(
+    spam_messages['message_length'],
+    bins=10,
+    alpha=0.5,
+    label='Spam'
+)
+
+# Add a title and axis labels.
+plt.title("Ham vs Spam Message Length Distribution")
+plt.xlabel('Message Length (Characters)')
+plt.ylabel('Number of Messages')
+
+# Display the labels of both histograms.
 plt.legend()
+
+# Adjust graph layouts and display all graphs.
 plt.tight_layout()
 plt.show()
+
+
+# ============================================================
+# 7. TEXT PREPROCESSING
+# ============================================================
+
+# Create a sample message to test the replace() method.
+message = 'Hello!!!'
+
+# Remove exclamation marks from the sample message.
+clean_message = message.replace("!", "")
+
+# Display the cleaned sample message.
+print(clean_message)
+
+
+# Define a reusable function to clean SMS messages.
+def clean_text(message):
+
+    # Convert all characters to lowercase.
+    message = message.lower()
+
+    # Remove whitespace from the beginning and end.
+    message = message.strip()
+
+    # Remove extra spaces between words.
+    message = " ".join(message.split())
+
+    # Create an empty string to store the cleaned message.
+    clean_message = ""
+
+    # Loop through every character in the message.
+    for char in message:
+
+        # Check whether the character is not punctuation.
+        if char not in string.punctuation:
+
+            # Add the character to the cleaned message.
+            clean_message += char
+
+    # Return the final cleaned message.
+    return clean_message
+
+
+# Test the clean_text() function.
+result = clean_text("  FREE MONEY!!!  ")
+
+# Display the cleaned result.
+print("Cleaned Sample:", result)
+
+
+# Apply the cleaning function to every SMS message.
+# Store the cleaned messages in a new column.
+dataset['clean_message'] = dataset['message'].apply(clean_text)
+
+# Display original and cleaned messages side by side.
+print(dataset[['message', 'clean_message']].head())
+
+
+# ============================================================
+# 8. BAG OF WORDS (TEXT TO NUMERICAL FEATURES)
+# ============================================================
+
+# Create a CountVectorizer object.
+vectorizer = CountVectorizer()
+
+# Create sample messages to understand Bag of Words.
+sample_messages = [
+    'free money',
+    'free cash',
+    'money cash'
+]
+
+# Learn the vocabulary and convert sample messages into numbers.
+sample_X = vectorizer.fit_transform(sample_messages)
+
+# Display the vocabulary created from the sample messages.
+print("Sample Vocabulary:", vectorizer.get_feature_names_out())
+
+# Display the numerical feature matrix of sample messages.
+print("Sample Feature Matrix:")
+print(sample_X.toarray())
+
+
+# ============================================================
+# 9. PREPARE FEATURES (X) AND LABELS (y)
+# ============================================================
+
+# Convert all cleaned SMS messages into numerical word-count features.
+X = vectorizer.fit_transform(dataset['clean_message'])
+
+# Store the original message labels (ham or spam).
+y = dataset['label']
+
+# Display the shape of the feature matrix.
+print("Feature Shape:", X.shape)
+
+# Display the shape of the labels.
+print("Labels Shape:", y.shape)
+
+# Display the first five labels.
+print(y.head())
+
+# NOTE:
+# X is a sparse matrix.
+# Avoid X.toarray() on the full dataset because it can
+# consume a large amount of memory.
