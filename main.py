@@ -6,15 +6,26 @@
 # Import Pandas to load and analyze the SMS dataset.
 import pandas as pd
 
+
 # Import Matplotlib to create graphs and visualizations.
 import matplotlib.pyplot as plt
 
 # Import CountVectorizer to convert text into numerical features.
 from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import precision_score
+from sklearn.metrics import recall_score
+from sklearn.metrics import f1_score
+
 
 # Import string to access punctuation characters.
 import string
 
+
+model = MultinomialNB()
 
 # ============================================================
 # 2. LOAD THE DATASET
@@ -264,6 +275,18 @@ X = vectorizer.fit_transform(dataset['clean_message'])
 # Store the original message labels (ham or spam).
 y = dataset['label']
 
+#Train-test Split
+
+X_train, X_test, y_train, y_test = train_test_split (
+    X,
+    y,
+    test_size= 0.2,
+    random_state=42,
+    stratify=y,
+)
+
+
+
 # Display the shape of the feature matrix.
 print("Feature Shape:", X.shape)
 
@@ -273,7 +296,31 @@ print("Labels Shape:", y.shape)
 # Display the first five labels.
 print(y.head())
 
-# NOTE:
-# X is a sparse matrix.
-# Avoid X.toarray() on the full dataset because it can
-# consume a large amount of memory.
+print("X_train:", X_train.shape)
+print("X_test:", X_test.shape)
+print("y_train:", y_train.shape)
+print("y_test:", y_test.shape)
+
+model.fit(X_train, y_train)
+print("Model training completed successfully!")
+
+y_pred = model.predict(X_test)
+print('Prediction:', y_pred[:10])
+print("Actual labels:", y_test.iloc[:10].values)
+
+
+accuracy = accuracy_score(y_test, y_pred)
+print("Model Accuracy:", accuracy * 100, '%')
+
+cm = confusion_matrix(y_test, y_pred)
+print("Confussion Matrix")
+print(cm)
+
+precision = precision_score(y_test, y_pred, pos_label='spam')
+print('Model Precision:', precision * 100, "%")
+
+recall = recall_score(y_test, y_pred, pos_label='spam')
+print("Model Recall:", recall * 100, "%")
+
+f1 = f1_score(y_test, y_pred, pos_label='spam')
+print("Model F1-Score:", f1 * 100, "%")
