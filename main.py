@@ -19,6 +19,7 @@ from sklearn.metrics import confusion_matrix
 from sklearn.metrics import precision_score
 from sklearn.metrics import recall_score
 from sklearn.metrics import f1_score
+from sklearn.metrics import classification_report
 
 
 # Import string to access punctuation characters.
@@ -269,10 +270,7 @@ print(sample_X.toarray())
 # 9. PREPARE FEATURES (X) AND LABELS (y)
 # ============================================================
 
-# Convert all cleaned SMS messages into numerical word-count features.
-X = vectorizer.fit_transform(dataset['clean_message'])
-
-# Store the original message labels (ham or spam).
+X = dataset['clean_message']
 y = dataset['label']
 
 #Train-test Split
@@ -288,7 +286,7 @@ X_train, X_test, y_train, y_test = train_test_split (
 
 
 # Display the shape of the feature matrix.
-print("Feature Shape:", X.shape)
+print("Raw Messages Shape:", X.shape)
 
 # Display the shape of the labels.
 print("Labels Shape:", y.shape)
@@ -296,10 +294,21 @@ print("Labels Shape:", y.shape)
 # Display the first five labels.
 print(y.head())
 
+# Convert training SMS text into numerical features.
+X_train = vectorizer.fit_transform(X_train)
+
+# Convert testing SMS text using the training vocabulary.
+X_test = vectorizer.transform(X_test)
+
+print('Numerical X_train Shape:', X_train.shape)
+print("Numerical X_test Shape:", X_test.shape)
+
 print("X_train:", X_train.shape)
 print("X_test:", X_test.shape)
 print("y_train:", y_train.shape)
 print("y_test:", y_test.shape)
+
+
 
 model.fit(X_train, y_train)
 print("Model training completed successfully!")
@@ -324,3 +333,6 @@ print("Model Recall:", recall * 100, "%")
 
 f1 = f1_score(y_test, y_pred, pos_label='spam')
 print("Model F1-Score:", f1 * 100, "%")
+
+print('\nClassification Report:')
+print(classification_report(y_test, y_pred))
