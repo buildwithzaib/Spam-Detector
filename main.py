@@ -5,6 +5,7 @@
 
 # Import Pandas to load and analyze the SMS dataset.
 import pandas as pd
+import joblib
 
 
 # Import Matplotlib to create graphs and visualizations.
@@ -336,3 +337,9 @@ print("Model F1-Score:", f1 * 100, "%")
 
 print('\nClassification Report:')
 print(classification_report(y_test, y_pred))
+
+
+joblib.dump(model, 'models/spam_model.pkl')
+joblib.dump(vectorizer, 'models/vectorizer.pkl')
+
+print('Model and Vectorizer saved successfully!')
